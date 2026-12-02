@@ -3,463 +3,1484 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Barbearia Carrara 4.0 | Agendamento & Gestão</title>
+  <title>Barbearia Carrara 4.0 | Agendamento & Gestão Premium</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0B0C',
+            charcoal: '#161618',
+            graphite: '#1F1F23',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E6C65B',
+              dark: '#AA8A24',
+              muted: 'rgba(212, 175, 55, 0.15)'
+            }
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B0B0C;
+      color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0B0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #E6C65B 0%, #D4AF37 50%, #AA8A24 100%);
+    }
+    .gold-text-gradient {
+      background: linear-gradient(135deg, #F3DC89 0%, #D4AF37 60%, #B38E22 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-panel {
+      background: rgba(22, 22, 24, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+  </style>
 </head>
-<body class="bg-[#0B0B0D] text-zinc-100 antialiased selection:bg-[#D4AF37] selection:text-black">
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold selection:text-obsidian">
 
-  <!-- NAVBAR -->
-  <header class="fixed top-0 inset-x-0 z-50 bg-[#0B0B0D]/90 backdrop-blur-md border-b border-zinc-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      <a href="#inicio" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#997A15] flex items-center justify-center text-black font-bold font-display text-lg shadow-lg shadow-[#D4AF37]/20">
-          C4
-        </div>
-        <div>
-          <span class="font-display font-bold tracking-wider text-base sm:text-lg text-white block leading-none">
-            CARRARA <span class="text-[#D4AF37]">4.0</span>
-          </span>
-          <span class="text-[10px] tracking-[0.25em] text-zinc-400 uppercase">Barbearia Clássica & Moderna</span>
-        </div>
-      </a>
-
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
-        <a href="#sobre" class="hover:text-[#D4AF37] transition">Sobre</a>
-        <a href="#servicos" class="hover:text-[#D4AF37] transition">Serviços</a>
-        <a href="#equipe" class="hover:text-[#D4AF37] transition">Equipe</a>
-        <a href="#agendar" class="hover:text-[#D4AF37] transition">Agendar</a>
-        <a href="#contato" class="hover:text-[#D4AF37] transition">Localização</a>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <button id="btn-open-auth" onclick="openAuthModal()" class="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-[#D4AF37] text-xs sm:text-sm font-medium text-zinc-200 hover:text-[#D4AF37] transition flex items-center gap-2">
-          <i data-lucide="lock" class="w-4 h-4"></i>
-          <span id="auth-btn-label">Área Restrita</span>
-        </button>
-        <a href="#agendar" class="px-4 py-2 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-black font-semibold text-xs sm:text-sm transition shadow-md shadow-[#D4AF37]/20">
-          Agendar Agora
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- HERO SECTION -->
-  <section id="inicio" class="relative pt-32 pb-20 lg:pt-44 lg:pb-32 overflow-hidden border-b border-zinc-800/70">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.14),transparent_55%)] pointer-events-none"></div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-12 gap-12 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-[#D4AF37]/40 text-xs text-[#D4AF37] tracking-wider uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse"></span>
-          Unidade Parque das Dunas • Natal/RN
-        </div>
-        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
-          Tradição, Precisão e Estilo na <span class="text-gold-gradient">Barbearia Carrara 4.0</span>
-        </h1>
-        <p class="text-zinc-400 text-base sm:text-lg max-w-2xl leading-relaxed">
-          Mais que um corte: uma experiência sob medida com Messias Medeiros e equipe. Agende seu horário online em segundos, sem filas e com confirmação imediata pelo WhatsApp.
-        </p>
-        <div class="flex flex-wrap gap-4 pt-2">
-          <a href="#agendar" class="px-7 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold text-sm tracking-wide transition flex items-center gap-2 shadow-xl shadow-[#D4AF37]/20">
-            <i data-lucide="calendar-check" class="w-5 h-5"></i>
-            Reservar Horário
-          </a>
-          <a href="https://wa.me/5584991860544" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-medium text-sm transition flex items-center gap-2">
-            <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i>
-            Falar no WhatsApp
-          </a>
-        </div>
-        <div class="grid grid-cols-3 gap-6 pt-6 border-t border-zinc-800/80 max-w-lg">
-          <div>
-            <p class="font-display text-2xl font-bold text-[#D4AF37]">+3.2k</p>
-            <p class="text-xs text-zinc-400">Clientes na Comunidade</p>
-          </div>
-          <div>
-            <p class="font-display text-2xl font-bold text-white">Ter–Sáb</p>
-            <p class="text-xs text-zinc-400">08h–12h • 14h–20h</p>
-          </div>
-          <div>
-            <p class="font-display text-2xl font-bold text-[#D4AF37]">4.9 ★</p>
-            <p class="text-xs text-zinc-400">Avaliação Média</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5">
-        <div class="relative rounded-2xl overflow-hidden border border-[#D4AF37]/30 bg-zinc-900/90 p-6 shadow-2xl">
-          <div class="flex items-center justify-between pb-4 mb-4 border-b border-zinc-800">
-            <div>
-              <p class="text-xs uppercase tracking-widest text-[#D4AF37]">Atendimento Inteligente</p>
-              <h3 class="font-display text-lg font-bold text-white">Blocos de 30 Minutos</h3>
-            </div>
-            <i data-lucide="scissors" class="w-6 h-6 text-[#D4AF37]"></i>
-          </div>
-          <ul class="space-y-3 text-sm text-zinc-300">
-            <li class="flex items-center gap-3 bg-zinc-950/70 p-3 rounded-lg border border-zinc-800">
-              <span class="w-7 h-7 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center font-bold text-xs">1</span>
-              <span>Escolha múltiplos serviços na mesma reserva</span>
-            </li>
-            <li class="flex items-center gap-3 bg-zinc-950/70 p-3 rounded-lg border border-zinc-800">
-              <span class="w-7 h-7 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center font-bold text-xs">2</span>
-              <span>Cálculo automático de duração e horários consecutivos</span>
-            </li>
-            <li class="flex items-center gap-3 bg-zinc-950/70 p-3 rounded-lg border border-zinc-800">
-              <span class="w-7 h-7 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center font-bold text-xs">3</span>
-              <span>Comprovante enviado direto no WhatsApp</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SOBRE NÓS -->
-  <section id="sobre" class="py-20 bg-[#111114] border-b border-zinc-800/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
-      <div class="space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Nossa Essência</span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Excelência em Cada Detalhe</h2>
-        <p class="text-zinc-400 leading-relaxed">
-          Comandada por <strong class="text-white">Messias Medeiros</strong>, a Barbearia Carrara 4.0 combina técnicas clássicas de navalha e toalha quente com visagismo contemporâneo, cortes degradê de alta precisão e barbaterapia completa.
-        </p>
-        <p class="text-zinc-400 leading-relaxed">
-          Atendemos tanto com hora marcada pelo sistema online quanto por ordem de chegada conforme disponibilidade da bancada.
-        </p>
-      </div>
-      <div class="grid grid-cols-2 gap-4">
-        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
-          <i data-lucide="award" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
-          <h4 class="font-semibold text-white mb-1">Visagismo & Corte</h4>
-          <p class="text-xs text-zinc-400">Acabamento personalizado para o formato do seu rosto.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
-          <i data-lucide="flame" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
-          <h4 class="font-semibold text-white mb-1">Barbaterapia</h4>
-          <p class="text-xs text-zinc-400">Ritual relaxante com ozônio, toalha quente e óleos essenciais.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
-          <i data-lucide="sparkles" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
-          <h4 class="font-semibold text-white mb-1">Ambiente Climatizado</h4>
-          <p class="text-xs text-zinc-400">Conforto premium, café expresso e resenha de primeira.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
-          <i data-lucide="clock" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
-          <h4 class="font-semibold text-white mb-1">Pontualidade</h4>
-          <p class="text-xs text-zinc-400">Agenda sincronizada em tempo real sem espera desnecessária.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CATÁLOGO DE SERVIÇOS -->
-  <section id="servicos" class="py-20 border-b border-zinc-800/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Tabela Oficial</span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Nossos Serviços</h2>
-        <p class="text-zinc-400 text-sm mt-2">Valores e durações sincronizados em tempo real com nosso banco de dados.</p>
-      </div>
-      <div id="public-services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="col-span-full text-center py-10 text-zinc-500">Carregando serviços do Supabase...</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- EQUIPE DE BARBEIROS -->
-  <section id="equipe" class="py-20 bg-[#111114] border-b border-zinc-800/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Profissionais</span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Equipe Carrara 4.0</h2>
-      </div>
-      <div id="public-barbers-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="col-span-full text-center py-10 text-zinc-500">Carregando profissionais...</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- AGENDAMENTO ONLINE (ÁREA DO CLIENTE) -->
-  <section id="agendar" class="py-20 border-b border-zinc-800/70">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-10">
-        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Reserva Online</span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Agende Seu Horário</h2>
-        <p class="text-zinc-400 text-sm mt-2">Selecione o profissional, os serviços desejados e um bloco disponível.</p>
-      </div>
-
-      <div class="bg-[#121216] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8">
-        <!-- Passo 1: Barbeiro -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">1. Escolha o Barbeiro</label>
-          <div id="booking-barbers-list" class="grid sm:grid-cols-3 gap-3"></div>
-        </div>
-
-        <!-- Passo 2: Múltiplos Serviços -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">2. Selecione os Serviços (Múltipla Escolha)</label>
-          <div id="booking-services-list" class="grid sm:grid-cols-2 gap-3"></div>
-        </div>
-
-        <!-- Passo 3: Data e Horários Disponíveis -->
-        <div class="grid md:grid-cols-12 gap-6">
-          <div class="md:col-span-4">
-            <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">3. Data</label>
-            <input type="date" id="booking-date" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-3 text-sm text-white outline-none" />
-            <p id="business-hours-hint" class="text-xs text-zinc-400 mt-2"></p>
-          </div>
-          <div class="md:col-span-8">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">4. Horários Livres (Blocos de 30 min)</label>
-            <div id="booking-slots-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-              <p class="col-span-full text-xs text-zinc-500">Selecione barbeiro, serviço e data para visualizar os horários.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Passo 4: Dados do Cliente & Resumo -->
-        <div class="pt-6 border-t border-zinc-800 grid md:grid-cols-12 gap-6 items-end">
-          <div class="md:col-span-7 grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Seu Nome Completo *</label>
-              <input type="text" id="client-name" placeholder="Ex: João Silva" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Seu WhatsApp (com DDD) *</label>
-              <input type="tel" id="client-whatsapp" placeholder="(84) 99999-9999" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs text-zinc-400 mb-1">E-mail (Opcional para lembretes)</label>
-              <input type="email" id="client-email" placeholder="cliente@email.com" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
-            </div>
-          </div>
-
-          <div class="md:col-span-5 bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-4 space-y-3">
-            <div class="flex justify-between text-xs text-zinc-400">
-              <span>Duração Total:</span>
-              <span id="summary-duration" class="font-semibold text-white">0 min (0 vagas)</span>
-            </div>
-            <div class="flex justify-between text-sm font-bold">
-              <span class="text-zinc-200">Total a Pagar:</span>
-              <span id="summary-total" class="text-[#D4AF37] text-lg">R$ 0,00</span>
-            </div>
-            <button id="btn-confirm-booking" onclick="submitBooking()" class="w-full py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold text-sm transition flex items-center justify-center gap-2">
-              <i data-lucide="check-circle" class="w-4 h-4"></i>
-              Confirmar Agendamento
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Consultar Meus Agendamentos pelo WhatsApp -->
-      <div class="mt-8 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h3 class="font-display font-bold text-white text-base">Meus Agendamentos</h3>
-            <p class="text-xs text-zinc-400">Digite seu WhatsApp cadastrado para consultar seus horários marcados.</p>
-          </div>
-          <div class="flex gap-2">
-            <input type="tel" id="lookup-whatsapp" placeholder="(84) 99999-9999" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
-            <button onclick="lookupClientAppointments()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-[#D4AF37] transition">
-              Consultar
-            </button>
-          </div>
-        </div>
-        <div id="client-appointments-result" class="mt-4 space-y-2"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PAINEL PRIVADO (BARBEIRO / ADMINISTRADOR MASTER) -->
-  <section id="private-dashboard" class="hidden py-16 bg-[#0E0E12] border-b border-[#D4AF37]/40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-800">
-        <div>
-          <span id="dashboard-role-badge" class="px-2.5 py-0.5 rounded bg-[#D4AF37]/20 text-[#D4AF37] text-xs font-bold uppercase tracking-wider">Painel</span>
-          <h2 id="dashboard-welcome" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Bem-vindo</h2>
-        </div>
-        <button onclick="logoutEquipe()" class="px-4 py-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800 text-red-200 text-xs font-semibold flex items-center gap-2">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          Sair da Conta
-        </button>
-      </div>
-
-      <!-- KPIs -->
-      <div id="dashboard-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-      <!-- Abas Internas -->
-      <div class="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
-        <button onclick="switchDashboardTab('agenda')" class="dash-tab active px-4 py-2 rounded-lg text-xs font-semibold bg-[#D4AF37] text-black">Agenda & Atendimentos</button>
-        <button onclick="switchDashboardTab('bloqueios')" class="dash-tab px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300">Bloqueio de Horários</button>
-        <button id="tab-btn-servicos" onclick="switchDashboardTab('servicos')" class="dash-tab hidden px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300">Serviços & Preços</button>
-        <button id="tab-btn-horarios" onclick="switchDashboardTab('horarios')" class="dash-tab hidden px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300">Funcionamento</button>
-      </div>
-
-      <!-- Conteúdo Tab Agenda -->
-      <div id="dash-content-agenda" class="dash-pane space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="font-semibold text-white">Agendamentos Registrados</h3>
-          <input type="date" id="filter-dash-date" onchange="loadDashboardAppointments()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-        </div>
-        <div id="dash-appointments-list" class="space-y-3"></div>
-      </div>
-
-      <!-- Conteúdo Tab Bloqueios -->
-      <div id="dash-content-bloqueios" class="dash-pane hidden grid md:grid-cols-12 gap-6">
-        <form onsubmit="createScheduleBlock(event)" class="md:col-span-5 bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
-          <h3 class="font-semibold text-white">Bloquear Data ou Horário</h3>
-          <div id="block-barber-select-wrapper" class="hidden">
-            <label class="block text-xs text-zinc-400 mb-1">Barbeiro</label>
-            <select id="block-barber-id" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"></select>
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Data *</label>
-            <input type="date" id="block-date" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-          </div>
-          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-            <input type="checkbox" id="block-full-day" onchange="toggleBlockHoursInputs()" class="accent-[#D4AF37]" />
-            Bloquear o dia inteiro
-          </label>
-          <div id="block-hours-range" class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Início</label>
-              <input type="time" id="block-start" value="10:00" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Fim</label>
-              <input type="time" id="block-end" value="12:00" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Motivo</label>
-            <select id="block-reason" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
-              <option value="Almoço">Almoço</option>
-              <option value="Folga">Folga</option>
-              <option value="Curso">Curso</option>
-              <option value="Viagem">Viagem</option>
-              <option value="Outro">Outro</option>
-            </select>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-lg bg-[#D4AF37] text-black font-bold text-xs">Salvar Bloqueio</button>
-        </form>
-        <div class="md:col-span-7 space-y-3">
-          <h3 class="font-semibold text-white">Bloqueios Ativos</h3>
-          <div id="dash-blocks-list" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- Conteúdo Tab Serviços (Somente Admin) -->
-      <div id="dash-content-servicos" class="dash-pane hidden grid md:grid-cols-12 gap-6">
-        <form onsubmit="saveServiceAdmin(event)" class="md:col-span-4 bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
-          <h3 class="font-semibold text-white">Novo Serviço</h3>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Nome do Serviço *</label>
-            <input type="text" id="srv-nome" required placeholder="Ex: Corte Degradê" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Descrição</label>
-            <input type="text" id="srv-desc" placeholder="Acabamento na navalha..." class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Valor (R$) *</label>
-              <input type="number" step="0.01" id="srv-preco" required placeholder="40.00" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Duração *</label>
-              <select id="srv-duracao" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
-                <option value="30">30 min (1 vaga)</option>
-                <option value="60">60 min (2 vagas)</option>
-                <option value="90">90 min (3 vagas)</option>
-                <option value="120">120 min (4 vagas)</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-lg bg-[#D4AF37] text-black font-bold text-xs">Cadastrar Serviço</button>
-        </form>
-        <div class="md:col-span-8 space-y-3">
-          <h3 class="font-semibold text-white">Catálogo Cadastrado</h3>
-          <div id="admin-services-list" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- Conteúdo Tab Horários de Funcionamento (Somente Admin) -->
-      <div id="dash-content-horarios" class="dash-pane hidden space-y-4">
-        <h3 class="font-semibold text-white">Horários de Funcionamento da Barbearia</h3>
-        <div id="admin-hours-list" class="space-y-2"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER & LOCALIZAÇÃO -->
-  <footer id="contato" class="py-16 bg-[#08080A] text-zinc-400 text-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-10">
-      <div>
-        <span class="font-display font-bold text-lg text-white">BARBEARIA CARRARA <span class="text-[#D4AF37]">4.0</span></span>
-        <p class="text-xs text-zinc-400 mt-3 leading-relaxed">
-          Unidade Parque das Dunas • Natal/RN.<br />
-          Terça a Sábado: 08:00 às 12:00 e 14:00 às 20:00.
-        </p>
-      </div>
-      <div>
-        <h4 class="font-semibold text-white mb-3">Contato & Redes</h4>
-        <ul class="space-y-2 text-xs">
-          <li>WhatsApp: <a href="https://wa.me/5584991860544" target="_blank" class="text-[#D4AF37] hover:underline">+55 (84) 99186-0544</a></li>
-          <li>Instagram: <a href="https://instagram.com/barbeariacarrara4.0" target="_blank" class="text-[#D4AF37] hover:underline">@barbeariacarrara4.0</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="font-semibold text-white mb-3">Localização</h4>
-        <div class="rounded-xl overflow-hidden border border-zinc-800 h-32">
-          <iframe
-            title="Mapa Barbearia Carrara 4.0"
-            src="https://www.google.com/maps?q=Parque+das+Dunas+Natal+RN&output=embed"
-            class="w-full h-full border-0 grayscale invert contrast-125"
-            loading="lazy">
-          </iframe>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- MODAL LOGIN EQUIPE (BARBEIRO / ADMIN) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#141418] border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-5 relative">
+  <div id="auth-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-5 relative animate-fade-in">
       <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-white">
-        <i data-lucide="x" class="w-5 h-5"></i>
+        <i class="fa-solid fa-xmark text-lg"></i>
       </button>
       <div>
-        <span class="text-xs uppercase tracking-widest text-[#D4AF37]">Acesso Seguro</span>
-        <h3 class="font-display text-xl font-bold text-white mt-1">Área do Barbeiro & Admin</h3>
-        <p class="text-xs text-zinc-400 mt-1">Autenticação protegida via Supabase Auth.</p>
+        <span class="text-[11px] uppercase tracking-widest text-gold font-bold">Acesso Profissional</span>
+        <h3 class="font-display text-xl font-bold text-white mt-1">Login Equipe Carrara 4.0</h3>
+        <p class="text-xs text-zinc-400 mt-1">Entre com seu e-mail e senha cadastrados no Supabase Auth.</p>
       </div>
-      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+      <form onsubmit="handleAuthLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">E-mail Profissional</label>
-          <input type="email" id="login-email" required placeholder="barbeiro@carrara.com" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+          <label class="text-xs text-zinc-400 block mb-1">E-mail</label>
+          <input id="auth-email" type="email" required placeholder="admin@barbeariacarrara.com"
+            class="w-full bg-graphite border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Senha</label>
-          <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+          <label class="text-xs text-zinc-400 block mb-1">Senha</label>
+          <input id="auth-password" type="password" required placeholder="••••••••"
+            class="w-full bg-graphite border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
         </div>
-        <p id="login-error" class="hidden text-xs text-red-400"></p>
-        <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold text-sm transition">
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-bold text-xs uppercase tracking-wider">
           Entrar no Painel
         </button>
       </form>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-zinc-900 border border-[#D4AF37] text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium"></div>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 bg-obsidian/95 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <div onclick="switchPortal('landing')" class="flex items-center gap-3 cursor-pointer group">
+          <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-obsidian shadow-lg shadow-gold/20 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-scissors text-xl -rotate-45"></i>
+          </div>
+          <div>
+            <span class="font-display font-bold text-lg sm:text-xl tracking-wider text-white block leading-none">CARRARA <span class="text-gold">4.0</span></span>
+            <span class="text-[10px] uppercase tracking-[0.25em] text-zinc-400 block mt-1">Barbearia & Estilo</span>
+          </div>
+        </div>
 
-  <!-- SCRIPTS DA APLICAÇÃO -->
-  <script src="js/supabase.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/booking.js"></script>
-  <script src="js/admin.js"></script>
+        <nav class="hidden lg:flex items-center bg-charcoal p-1.5 rounded-xl border border-zinc-800">
+          <button onclick="switchPortal('landing')" id="nav-landing" class="portal-tab px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all">
+            <i class="fa-solid fa-house mr-1.5"></i> Institucional
+          </button>
+          <button onclick="switchPortal('client')" id="nav-client" class="portal-tab px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all">
+            <i class="fa-solid fa-calendar-check mr-1.5"></i> Área do Cliente
+          </button>
+          <button onclick="requestStaffPortal('barber')" id="nav-barber" class="portal-tab px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all">
+            <i class="fa-solid fa-user-tie mr-1.5"></i> Área do Barbeiro
+          </button>
+          <button onclick="requestStaffPortal('admin')" id="nav-admin" class="portal-tab px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all">
+            <i class="fa-solid fa-chart-line mr-1.5"></i> Admin Master
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button onclick="openQuickBooking()" class="gold-gradient text-obsidian font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-lg shadow-gold/20 hover:brightness-110 active:scale-95 transition-all flex items-center gap-2">
+            <i class="fa-regular fa-calendar-plus"></i>
+            <span>Agendar Agora</span>
+          </button>
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-charcoal border border-zinc-800 text-zinc-300 hover:text-gold">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-zinc-800/80 animate-fade-in">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="switchPortal('landing'); toggleMobileMenu()" class="p-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-left border border-zinc-800 bg-charcoal">
+            <i class="fa-solid fa-house text-gold mr-2"></i> Site Institucional
+          </button>
+          <button onclick="switchPortal('client'); toggleMobileMenu()" class="p-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-left border border-zinc-800 bg-charcoal">
+            <i class="fa-solid fa-calendar-check text-gold mr-2"></i> Área do Cliente
+          </button>
+          <button onclick="requestStaffPortal('barber'); toggleMobileMenu()" class="p-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-left border border-zinc-800 bg-charcoal">
+            <i class="fa-solid fa-user-tie text-gold mr-2"></i> Área do Barbeiro
+          </button>
+          <button onclick="requestStaffPortal('admin'); toggleMobileMenu()" class="p-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-left border border-zinc-800 bg-charcoal">
+            <i class="fa-solid fa-chart-line text-gold mr-2"></i> Admin Master
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main id="app-root" class="flex-1"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-charcoal border-t border-zinc-800/80 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-obsidian">
+              <i class="fa-solid fa-scissors text-lg -rotate-45"></i>
+            </div>
+            <span class="font-display font-bold text-xl tracking-wider text-white">BARBEARIA CARRARA <span class="text-gold">4.0</span></span>
+          </div>
+          <p class="text-zinc-400 text-sm max-w-md leading-relaxed mb-4">
+            Excelência em visagismo masculino, cortes clássicos, degradê de precisão e barbaterapia. Liderada por Messias Medeiros na Unidade Parque das Dunas.
+          </p>
+          <div class="flex items-center gap-3">
+            <a href="https://instagram.com/barbeariacarrara4.0" target="_blank" rel="noopener" class="w-10 h-10 rounded-xl bg-graphite border border-zinc-700 hover:border-gold flex items-center justify-center text-zinc-300 hover:text-gold transition-colors">
+              <i class="fa-brands fa-instagram text-lg"></i>
+            </a>
+            <a href="https://wa.me/5584991860544" target="_blank" rel="noopener" class="w-10 h-10 rounded-xl bg-graphite border border-zinc-700 hover:border-gold flex items-center justify-center text-zinc-300 hover:text-gold transition-colors">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-gold mb-4">Horário de Funcionamento</h4>
+          <ul class="space-y-2 text-sm text-zinc-400">
+            <li class="flex justify-between"><span>Terça a Sábado:</span> <span class="text-white font-medium">08:00 - 12:00</span></li>
+            <li class="flex justify-between"><span>Turno Tarde/Noite:</span> <span class="text-white font-medium">14:00 - 20:00</span></li>
+            <li class="flex justify-between"><span>Domingo e Segunda:</span> <span class="text-rose-400">Fechado</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-gold mb-4">Unidade Parque das Dunas</h4>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-3">
+            <i class="fa-solid fa-location-dot text-gold mr-2"></i> Av. Principal, Parque das Dunas, Natal - RN
+          </p>
+          <p class="text-xs text-zinc-400">WhatsApp: <strong class="text-gold">+55 (84) 99186-0544</strong></p>
+        </div>
+      </div>
+      <div class="border-t border-zinc-800/80 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-500">
+        <p>© 2026 Barbearia Carrara 4.0 — Messias Medeiros. Todos os direitos reservados.</p>
+        <p>Supabase + Algoritmo de Blocos (30 min) + WhatsApp</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIG & GLOBAL STATE
+    // =========================================================================
+    const SUPABASE_URL = 'https://hizhnepznzqyuacuedou.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpemhuZXB6bnpxeXVhY3VlZG91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTYxNjAsImV4cCI6MjExMTc5MjE2MH0.iihmpp-ReeUF_K9C3H9YPDqzGo-7OZaGohpo9zlAzbU';
+    const BARBERSHOP_WHATSAPP = '5584991860544';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const DEFAULT_BARBERS = [
+      {
+        id: 'b1',
+        name: 'Messias Medeiros',
+        role: 'Master Barber & Fundador',
+        bio: 'Referência em visagismo, degradê navalhado e barbaterapia clássica com toalha quente.',
+        specialties: ['Corte Degradê', 'Barbaterapia', 'Visagismo', 'Corte Masculino'],
+        commissionRate: 60,
+        active: true,
+        avatar: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=400&q=80',
+        rating: 5.0,
+        reviewsCount: 342
+      },
+      {
+        id: 'b2',
+        name: 'Rafael Silva',
+        role: 'Especialista em Cortes Modernos & Kids',
+        bio: 'Mestre em tesoura, cortes texturizados, pigmentação e atendimento paciente para o público Kids.',
+        specialties: ['Corte Kids', 'Pigmentação', 'Corte Masculino', 'Sobrancelha'],
+        commissionRate: 50,
+        active: true,
+        avatar: 'https://images.unsplash.com/photo-1583195764036-6dc248ac07d9?auto=format&fit=crop&w=400&q=80',
+        rating: 4.9,
+        reviewsCount: 218
+      },
+      {
+        id: 'b3',
+        name: 'Lucas Mendes',
+        role: 'Especialista em Barba & Freestyle',
+        bio: 'Precisão milimétrica no alinhamento de barba, acabamento na navalha e hidratação capilar.',
+        specialties: ['Barba', 'Barbaterapia', 'Corte + Barba', 'Pigmentação'],
+        commissionRate: 50,
+        active: true,
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+        rating: 4.9,
+        reviewsCount: 185
+      }
+    ];
+
+    const DEFAULT_SERVICES = [
+      { id: 's1', name: 'Corte Masculino', description: 'Corte social ou moderno na máquina e tesoura com finalização premium.', duration: 30, price: 35, active: true },
+      { id: 's2', name: 'Barba', description: 'Modelagem completa com navalha, espuma hidratante e pós-barba refrescante.', duration: 30, price: 20, active: true },
+      { id: 's3', name: 'Corte + Barba', description: 'Combo completo de corte masculino e alinhamento de barba.', duration: 60, price: 50, active: true },
+      { id: 's4', name: 'Corte Degradê', description: 'Fade navalhado de alta precisão com acabamento impecável.', duration: 45, price: 40, active: true },
+      { id: 's5', name: 'Barbaterapia', description: 'Ritual relaxante com toalha quente, óleos essenciais e massagem facial.', duration: 45, price: 35, active: true },
+      { id: 's6', name: 'Pigmentação', description: 'Realce natural dos contornos do cabelo e barba.', duration: 60, price: 40, active: true }
+    ];
+
+    const state = {
+      activePortal: 'landing',
+      pendingStaffPortal: null,
+      staffSession: null, // { user, profile }
+      clientSubTab: 'book',
+      adminSubTab: 'dashboard',
+      selectedBarberPanelId: null,
+      dbConnected: false,
+
+      config: {
+        openDays: [2, 3, 4, 5, 6],
+        morningStart: '08:00',
+        morningEnd: '12:00',
+        afternoonStart: '14:00',
+        afternoonEnd: '20:00',
+        slotInterval: 30,
+        holidays: ['2026-12-25', '2027-01-01']
+      },
+
+      barbers: [...DEFAULT_BARBERS],
+      services: [...DEFAULT_SERVICES],
+      appointments: [],
+      blocks: [],
+
+      currentClient: {
+        name: 'Carlos Eduardo',
+        phone: '(84) 99812-3456',
+        email: 'carlos.eduardo@email.com',
+        authMethod: 'WhatsApp',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'
+      },
+
+      bookingDraft: {
+        barberId: null,
+        selectedServiceIds: [],
+        date: '',
+        startTime: '',
+        paymentMethod: 'Local'
+      }
+    };
+
+    // =========================================================================
+    // 2. SUPABASE DATA SYNC (WITH SAFE FALLBACKS)
+    // =========================================================================
+    async function syncFromSupabase() {
+      try {
+        const [{ data: profilesData }, { data: servicesData }, { data: hoursData }, { data: apptsData }, { data: blocksData }] = await Promise.all([
+          supabaseClient.from('profiles').select('*').eq('ativo', true),
+          supabaseClient.from('services').select('*').order('preco', { ascending: true }),
+          supabaseClient.from('business_hours').select('*').order('dia_semana'),
+          supabaseClient.from('appointments').select('*').order('data', { ascending: false }),
+          supabaseClient.from('schedule_blocks').select('*').order('data', { ascending: true })
+        ]);
+
+        if (profilesData && profilesData.length > 0) {
+          state.barbers = profilesData.map((p, idx) => ({
+            id: p.id,
+            name: p.nome,
+            role: p.role === 'admin' ? 'Master Barber & Administrador' : 'Barbeiro Profissional',
+            bio: p.especialidades || 'Especialista da equipe Barbearia Carrara 4.0.',
+            specialties: (p.especialidades || 'Corte Clássico, Barba').split(',').map(s => s.trim()),
+            commissionRate: p.role === 'admin' ? 60 : 50,
+            active: p.ativo !== false,
+            avatar: p.foto_url || DEFAULT_BARBERS[idx % DEFAULT_BARBERS.length].avatar,
+            rating: 5.0,
+            reviewsCount: 150 + idx * 45
+          }));
+          state.dbConnected = true;
+        }
+
+        if (servicesData && servicesData.length > 0) {
+          state.services = servicesData.map(s => ({
+            id: s.id,
+            name: s.nome,
+            description: s.descricao || 'Atendimento padrão Carrara 4.0.',
+            duration: Number(s.duracao_min) || 30,
+            price: Number(s.preco) || 0,
+            active: s.ativo !== false
+          }));
+          state.dbConnected = true;
+        }
+
+        if (hoursData && hoursData.length > 0) {
+          const openDays = hoursData.filter(h => h.aberto).map(h => Number(h.dia_semana));
+          const firstOpen = hoursData.find(h => h.aberto);
+          if (openDays.length > 0) state.config.openDays = openDays;
+          if (firstOpen) {
+            state.config.morningStart = firstOpen.abertura_manha.slice(0, 5);
+            state.config.morningEnd = firstOpen.fechamento_manha.slice(0, 5);
+            state.config.afternoonStart = firstOpen.abertura_tarde.slice(0, 5);
+            state.config.afternoonEnd = firstOpen.fechamento_tarde.slice(0, 5);
+          }
+        }
+
+        if (apptsData) {
+          state.appointments = apptsData.map(a => ({
+            id: a.id,
+            clientName: a.cliente_nome,
+            clientPhone: a.cliente_whatsapp,
+            clientEmail: a.cliente_email || '',
+            barberId: a.barber_id,
+            serviceIds: (a.servicos_json || []).map(s => s.id),
+            serviceNames: (a.servicos_json || []).map(s => s.nome),
+            totalDuration: Number(a.duracao_total_min) || 30,
+            totalPrice: Number(a.valor_total) || 0,
+            date: a.data,
+            startTime: String(a.hora_inicio).slice(0, 5),
+            status: formatStatusLabel(a.status),
+            paymentMethod: 'Local',
+            paid: a.status === 'concluido'
+          }));
+        }
+
+        if (blocksData) {
+          state.blocks = blocksData.map(b => ({
+            id: b.id,
+            barberId: b.barber_id,
+            date: b.data,
+            fullDay: Boolean(b.dia_inteiro),
+            startTime: b.hora_inicio ? String(b.hora_inicio).slice(0, 5) : '08:00',
+            endTime: b.hora_fim ? String(b.hora_fim).slice(0, 5) : '12:00',
+            reason: b.motivo || 'Bloqueado'
+          }));
+        }
+      } catch (err) {
+        console.warn('Fallback local ativo:', err.message);
+      }
+
+      const activeBarbers = state.barbers.filter(b => b.active);
+      if (!state.bookingDraft.barberId && activeBarbers.length > 0) {
+        state.bookingDraft.barberId = activeBarbers[0].id;
+      }
+      if (!state.selectedBarberPanelId && activeBarbers.length > 0) {
+        state.selectedBarberPanelId = activeBarbers[0].id;
+      }
+      if (state.bookingDraft.selectedServiceIds.length === 0 && state.services.length > 0) {
+        const defaultSrv = state.services.find(s => s.active);
+        if (defaultSrv) state.bookingDraft.selectedServiceIds = [defaultSrv.id];
+      }
+      if (!state.bookingDraft.date) {
+        state.bookingDraft.date = getNextOpenDate(new Date());
+      }
+    }
+
+    function formatStatusLabel(dbStatus) {
+      const map = {
+        confirmado: 'Confirmado',
+        aguardando: 'Aguardando confirmação',
+        concluido: 'Concluído',
+        cancelado: 'Cancelado'
+      };
+      return map[dbStatus] || dbStatus || 'Confirmado';
+    }
+
+    function toDbStatus(label) {
+      const map = {
+        'Confirmado': 'confirmado',
+        'Aguardando confirmação': 'aguardando',
+        'Concluído': 'concluido',
+        'Cancelado': 'cancelado'
+      };
+      return map[label] || 'confirmado';
+    }
+
+    // =========================================================================
+    // 3. AUTHENTICATION (BARBEIRO & ADMIN MASTER VIA SUPABASE AUTH)
+    // =========================================================================
+    async function restoreStaffSession() {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data?.session?.user) {
+        await attachStaffProfile(data.session.user);
+      }
+    }
+
+    async function attachStaffProfile(user) {
+      const { data: profile } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      state.staffSession = {
+        user,
+        profile: profile || { id: user.id, nome: user.email, role: 'barber' }
+      };
+
+      if (profile?.role === 'barber') {
+        state.selectedBarberPanelId = profile.id;
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+      state.pendingStaffPortal = null;
+    }
+
+    async function requestStaffPortal(targetPortal) {
+      if (!state.staffSession) {
+        state.pendingStaffPortal = targetPortal;
+        openAuthModal();
+        return;
+      }
+      if (targetPortal === 'admin' && state.staffSession.profile.role !== 'admin') {
+        showToast('Acesso restrito ao Administrador Master.', 'error');
+        return;
+      }
+      switchPortal(targetPortal);
+    }
+
+    async function handleAuthLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
+
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        await attachStaffProfile(data.user);
+        const dest = state.pendingStaffPortal || (state.staffSession.profile.role === 'admin' ? 'admin' : 'barber');
+        closeAuthModal();
+        await syncFromSupabase();
+        switchPortal(dest);
+        showToast(`Autenticado como ${state.staffSession.profile.nome}!`, 'success');
+      } catch (err) {
+        showToast(`Falha no login: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel';
+      }
+    }
+
+    async function logoutStaff() {
+      await supabaseClient.auth.signOut();
+      state.staffSession = null;
+      switchPortal('landing');
+      showToast('Sessão encerrada.', 'info');
+    }
+
+    // =========================================================================
+    // 4. DATE & SMART SLOT ENGINE (30-MIN BLOCKS)
+    // =========================================================================
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getDayNamePT(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      return days[dt.getDay()];
+    }
+
+    function getNextOpenDate(startDate = new Date()) {
+      const d = new Date(startDate);
+      for (let i = 0; i < 14; i++) {
+        const iso = formatDateISO(d);
+        if (state.config.openDays.includes(d.getDay()) && !state.config.holidays.includes(iso)) {
+          return iso;
+        }
+        d.setDate(d.getDate() + 1);
+      }
+      return formatDateISO(startDate);
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function generateBaseDaySlots() {
+      const slots = [];
+      const interval = state.config.slotInterval;
+
+      const addRange = (startStr, endStr) => {
+        let curr = timeToMinutes(startStr);
+        const end = timeToMinutes(endStr);
+        while (curr < end) {
+          slots.push(minutesToTime(curr));
+          curr += interval;
+        }
+      };
+
+      addRange(state.config.morningStart, state.config.morningEnd);
+      addRange(state.config.afternoonStart, state.config.afternoonEnd);
+      return slots;
+    }
+
+    function calculateRequiredBlocks(totalMinutes) {
+      if (totalMinutes <= 0) return 1;
+      return Math.ceil(totalMinutes / state.config.slotInterval);
+    }
+
+    function getOccupiedSlotsForBarber(barberId, dateISO) {
+      const occupiedMap = {};
+      const baseSlots = generateBaseDaySlots();
+
+      const dayBlocks = state.blocks.filter(b => b.barberId === barberId && b.date === dateISO);
+      dayBlocks.forEach(blk => {
+        if (blk.fullDay) {
+          baseSlots.forEach(s => {
+            occupiedMap[s] = { type: 'block', label: `Bloqueado (${blk.reason})` };
+          });
+        } else {
+          const bStart = timeToMinutes(blk.startTime);
+          const bEnd = timeToMinutes(blk.endTime);
+          baseSlots.forEach(s => {
+            const sMin = timeToMinutes(s);
+            if (sMin >= bStart && sMin < bEnd) {
+              occupiedMap[s] = { type: 'block', label: `Bloqueado (${blk.reason})` };
+            }
+          });
+        }
+      });
+
+      const dayAppts = state.appointments.filter(
+        a => a.barberId === barberId && a.date === dateISO && a.status !== 'Cancelado'
+      );
+
+      dayAppts.forEach(appt => {
+        const startMin = timeToMinutes(appt.startTime);
+        const blocksCount = calculateRequiredBlocks(appt.totalDuration);
+        for (let i = 0; i < blocksCount; i++) {
+          const slotTime = minutesToTime(startMin + i * state.config.slotInterval);
+          occupiedMap[slotTime] = {
+            type: 'appointment',
+            label: `${appt.clientName} (${appt.serviceNames.join(', ')})`,
+            apptId: appt.id
+          };
+        }
+      });
+
+      return occupiedMap;
+    }
+
+    function canBookAtSlot(barberId, dateISO, slotTime, requiredBlocks) {
+      const [y, m, d] = dateISO.split('-').map(Number);
+      const dayOfWeek = new Date(y, m - 1, d).getDay();
+
+      if (!state.config.openDays.includes(dayOfWeek) || state.config.holidays.includes(dateISO)) {
+        return false;
+      }
+
+      const baseSlots = generateBaseDaySlots();
+      const occupiedMap = getOccupiedSlotsForBarber(barberId, dateISO);
+      const startMin = timeToMinutes(slotTime);
+      const interval = state.config.slotInterval;
+
+      for (let i = 0; i < requiredBlocks; i++) {
+        const targetMin = startMin + i * interval;
+        const targetTime = minutesToTime(targetMin);
+        if (!baseSlots.includes(targetTime)) return false;
+        if (occupiedMap[targetTime]) return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 5. UI UTILITIES, WHATSAPP & PORTAL NAVIGATION
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const icons = {
+        success: '<i class="fa-solid fa-circle-check text-gold text-lg"></i>',
+        error: '<i class="fa-solid fa-circle-exclamation text-rose-400 text-lg"></i>',
+        info: '<i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>'
+      };
+      const borders = {
+        success: 'border-gold/50',
+        error: 'border-rose-500/50',
+        info: 'border-emerald-500/50'
+      };
+
+      toast.className = `pointer-events-auto bg-charcoal/95 backdrop-blur-md border ${borders[type] || borders.success} text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-start gap-3 animate-fade-in`;
+      toast.innerHTML = `
+        <div class="mt-0.5">${icons[type] || icons.success}</div>
+        <div class="text-xs sm:text-sm leading-snug flex-1">${message}</div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function buildWhatsAppBookingUrl(appt, barberName) {
+      const servicesList = appt.serviceNames.map(n => `• ${n}`).join('\n');
+      const text =
+        `Olá, *Barbearia Carrara 4.0*! Confirmei meu agendamento online:\n\n` +
+        `*Cliente:* ${appt.clientName}\n` +
+        `*WhatsApp:* ${appt.clientPhone}\n` +
+        `*Profissional:* ${barberName}\n` +
+        `*Data:* ${formatDateBR(appt.date)} às *${appt.startTime}*\n` +
+        `*Serviços:*\n${servicesList}\n` +
+        `*Duração:* ${appt.totalDuration} min\n` +
+        `*Valor Total:* R$ ${Number(appt.totalPrice).toFixed(2).replace('.', ',')}`;
+      return `https://wa.me/${BARBERSHOP_WHATSAPP}?text=${encodeURIComponent(text)}`;
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function updateNavHighlights() {
+      ['landing', 'client', 'barber', 'admin'].forEach(key => {
+        const btn = document.getElementById(`nav-${key}`);
+        if (btn) {
+          if (state.activePortal === key) {
+            btn.className = 'portal-tab px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all gold-gradient text-obsidian shadow-md';
+          } else {
+            btn.className = 'portal-tab px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all text-zinc-400 hover:text-white';
+          }
+        }
+      });
+    }
+
+    function switchPortal(portalName) {
+      state.activePortal = portalName;
+      updateNavHighlights();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function openQuickBooking(barberId = null, serviceId = null) {
+      if (barberId) state.bookingDraft.barberId = barberId;
+      if (serviceId) state.bookingDraft.selectedServiceIds = [serviceId];
+      state.bookingDraft.startTime = '';
+      state.activePortal = 'client';
+      state.clientSubTab = 'book';
+      updateNavHighlights();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    // =========================================================================
+    // 6. VIEW RENDERERS (LANDING, CLIENT, BARBER, ADMIN)
+    // =========================================================================
+    function renderLandingPage() {
+      const activeServices = state.services.filter(s => s.active);
+      const activeBarbers = state.barbers.filter(b => b.active);
+
+      return `
+        <div class="animate-fade-in">
+          <section class="relative min-h-[82vh] flex items-center overflow-hidden border-b border-zinc-800/80">
+            <div class="absolute inset-0 z-0">
+              <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1920&q=85"
+                   alt="Interior Barbearia Carrara 4.0"
+                   class="w-full h-full object-cover object-center opacity-35 scale-105" />
+              <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/85 to-obsidian/40"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/60"></div>
+            </div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+              <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold/30 text-gold text-xs font-semibold uppercase tracking-widest mb-6">
+                  <i class="fa-solid fa-crown"></i> Unidade Parque das Dunas • @barbeariacarrara4.0
+                </div>
+                <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.12] tracking-tight mb-6">
+                  SEU ESTILO COMEÇA AQUI — <span class="gold-text-gradient">BARBEARIA CARRARA 4.0</span>
+                </h1>
+                <p class="text-zinc-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+                  Tradição, precisão navalhada e uma experiência exclusiva liderada por <strong class="text-white">Messias Medeiros</strong>. Aberto de terça a sábado das 08h às 12h e das 14h às 20h, com agendamento online em blocos de 30 minutos.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                  <button onclick="openQuickBooking()" class="gold-gradient text-obsidian font-bold text-sm sm:text-base px-8 py-4 rounded-xl shadow-xl shadow-gold/25 hover:brightness-110 transition-all flex items-center justify-center gap-2.5">
+                    <i class="fa-regular fa-calendar-check text-lg"></i>
+                    <span>Agendar Horário Online</span>
+                  </button>
+                  <a href="#servicos" class="px-8 py-4 rounded-xl bg-charcoal/90 hover:bg-graphite text-white border border-zinc-700 hover:border-gold/50 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2">
+                    <span>Conhecer Serviços & Preços</span>
+                    <i class="fa-solid fa-arrow-down text-gold text-xs"></i>
+                  </a>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 sm:gap-8 mt-12 pt-8 border-t border-zinc-800/90 max-w-xl">
+                  <div>
+                    <span class="font-display font-bold text-2xl sm:text-3xl text-gold block">3.2K+</span>
+                    <span class="text-xs text-zinc-400">Clientes na Comunidade</span>
+                  </div>
+                  <div>
+                    <span class="font-display font-bold text-2xl sm:text-3xl text-gold block">5.0 ★</span>
+                    <span class="text-xs text-zinc-400">Avaliação dos Clientes</span>
+                  </div>
+                  <div>
+                    <span class="font-display font-bold text-2xl sm:text-3xl text-gold block">30 min</span>
+                    <span class="text-xs text-zinc-400">Agenda Inteligente</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="equipe" class="py-20 bg-charcoal/50 border-b border-zinc-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-gold text-xs font-bold uppercase tracking-[0.25em] block mb-2">Profissionais de Elite</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">NOSSA EQUIPE DE BARBEIROS</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                ${activeBarbers.map(barber => `
+                  <div class="bg-charcoal rounded-2xl border border-zinc-800 hover:border-gold/50 overflow-hidden transition-all group flex flex-col">
+                    <div class="relative h-72 overflow-hidden bg-graphite">
+                      <img src="${barber.avatar}" alt="${barber.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <div class="absolute top-3 right-3 bg-obsidian/85 backdrop-blur-md px-3 py-1 rounded-full border border-gold/30 text-xs font-bold text-gold">
+                        ★ ${barber.rating.toFixed(1)} (${barber.reviewsCount})
+                      </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                      <h3 class="font-display font-bold text-xl text-white">${barber.name}</h3>
+                      <p class="text-xs text-gold font-medium mb-3">${barber.role}</p>
+                      <p class="text-zinc-400 text-xs leading-relaxed mb-4 flex-1">${barber.bio}</p>
+                      <button onclick="openQuickBooking('${barber.id}')" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all">
+                        Agendar com ${barber.name.split(' ')[0]}
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section id="servicos" class="py-20 bg-obsidian">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-gold text-xs font-bold uppercase tracking-[0.25em] block mb-2">Menu de Serviços</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">SERVIÇOS & TABELA DE PREÇOS</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                ${activeServices.map(srv => `
+                  <div class="bg-charcoal/90 hover:bg-graphite/80 border border-zinc-800 hover:border-gold/40 rounded-2xl p-5 sm:p-6 transition-all flex items-center justify-between gap-4 group">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2.5 mb-1.5">
+                        <h3 class="font-display font-bold text-lg text-white group-hover:text-gold transition-colors">${srv.name}</h3>
+                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-obsidian border border-zinc-700 text-zinc-300 font-medium">
+                          <i class="fa-regular fa-clock text-gold mr-1"></i>${srv.duration} min
+                        </span>
+                      </div>
+                      <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">${srv.description}</p>
+                    </div>
+                    <div class="text-right shrink-0 flex flex-col items-end gap-2">
+                      <span class="font-display font-bold text-xl sm:text-2xl text-gold">R$ ${srv.price.toFixed(2).replace('.', ',')}</span>
+                      <button onclick="openQuickBooking(null, '${srv.id}')" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-gold/15 text-gold hover:bg-gold hover:text-obsidian transition-colors">
+                        Selecionar
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderClientPortal() {
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-zinc-800">
+            <div>
+              <span class="text-gold text-xs font-bold uppercase tracking-widest">Portal do Cliente</span>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Agendamento Online & Meus Horários</h1>
+            </div>
+
+            <div class="flex flex-wrap gap-2 bg-charcoal p-1.5 rounded-xl border border-zinc-800">
+              <button onclick="setClientSubTab('book')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all ${state.clientSubTab === 'book' ? 'gold-gradient text-obsidian' : 'text-zinc-400 hover:text-white'}">
+                <i class="fa-regular fa-calendar-plus mr-1.5"></i> Novo Agendamento
+              </button>
+              <button onclick="setClientSubTab('my-appointments')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all ${state.clientSubTab === 'my-appointments' ? 'gold-gradient text-obsidian' : 'text-zinc-400 hover:text-white'}">
+                <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Meus Agendamentos (${state.appointments.length})
+              </button>
+            </div>
+          </div>
+
+          ${state.clientSubTab === 'book' ? renderBookingWizard() : renderClientAppointments()}
+        </div>
+      `;
+    }
+
+    function setClientSubTab(tab) {
+      state.clientSubTab = tab;
+      renderApp();
+    }
+
+    function renderBookingWizard() {
+      const selectedServices = state.services.filter(s => state.bookingDraft.selectedServiceIds.includes(s.id));
+      const totalDuration = selectedServices.reduce((acc, s) => acc + s.duration, 0);
+      const totalPrice = selectedServices.reduce((acc, s) => acc + s.price, 0);
+      const requiredBlocks = calculateRequiredBlocks(totalDuration);
+
+      const activeBarbers = state.barbers.filter(b => b.active);
+      const selectedBarber = activeBarbers.find(b => b.id === state.bookingDraft.barberId) || activeBarbers[0];
+      const baseSlots = generateBaseDaySlots();
+      const occupiedMap = selectedBarber ? getOccupiedSlotsForBarber(selectedBarber.id, state.bookingDraft.date) : {};
+
+      const dateOptions = [];
+      const cursor = new Date();
+      for (let i = 0; i < 12; i++) {
+        const iso = formatDateISO(cursor);
+        const isOpen = state.config.openDays.includes(cursor.getDay()) && !state.config.holidays.includes(iso);
+        dateOptions.push({
+          iso,
+          dayNum: String(cursor.getDate()).padStart(2, '0'),
+          monthShort: cursor.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+          weekday: cursor.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''),
+          isOpen
+        });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      const previewBlockedSlots = [];
+      if (state.bookingDraft.startTime) {
+        const sMin = timeToMinutes(state.bookingDraft.startTime);
+        for (let i = 0; i < requiredBlocks; i++) {
+          previewBlockedSlots.push(minutesToTime(sMin + i * state.config.slotInterval));
+        }
+      }
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-8 space-y-8">
+            <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6">
+              <div class="flex items-center gap-3 mb-5">
+                <span class="w-7 h-7 rounded-full gold-gradient text-obsidian font-bold text-xs flex items-center justify-center">1</span>
+                <h2 class="font-display font-bold text-lg text-white">Escolha o Profissional</h2>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                ${activeBarbers.map(b => {
+                  const isSel = selectedBarber && b.id === selectedBarber.id;
+                  return `
+                    <div onclick="selectBookingBarber('${b.id}')" class="cursor-pointer rounded-xl p-4 border transition-all flex items-center gap-3.5 ${isSel ? 'bg-gold/15 border-gold shadow-lg shadow-gold/10' : 'bg-graphite/60 border-zinc-800 hover:border-zinc-600'}">
+                      <img src="${b.avatar}" alt="${b.name}" class="w-12 h-12 rounded-full object-cover border ${isSel ? 'border-gold' : 'border-zinc-700'}" />
+                      <div class="min-w-0">
+                        <p class="font-bold text-sm text-white truncate">${b.name}</p>
+                        <p class="text-[11px] text-gold truncate">${b.specialties[0] || 'Barbeiro'}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full gold-gradient text-obsidian font-bold text-xs flex items-center justify-center">2</span>
+                  <h2 class="font-display font-bold text-lg text-white">Selecione os Serviços (Múltipla Escolha)</h2>
+                </div>
+                <span class="text-xs text-gold font-medium bg-gold/10 px-3 py-1 rounded-full border border-gold/25">
+                  Ocupa ${requiredBlocks} ${requiredBlocks === 1 ? 'bloco' : 'blocos'} de 30 min
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${state.services.filter(s => s.active).map(srv => {
+                  const checked = state.bookingDraft.selectedServiceIds.includes(srv.id);
+                  return `
+                    <div onclick="toggleBookingService('${srv.id}')" class="cursor-pointer rounded-xl p-4 border transition-all flex items-start justify-between gap-3 ${checked ? 'bg-gold/15 border-gold' : 'bg-graphite/50 border-zinc-800 hover:border-zinc-700'}">
+                      <div class="flex items-start gap-3">
+                        <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center border ${checked ? 'bg-gold border-gold text-obsidian' : 'border-zinc-600'}">
+                          ${checked ? '<i class="fa-solid fa-check text-xs font-bold"></i>' : ''}
+                        </div>
+                        <div>
+                          <p class="font-semibold text-sm text-white">${srv.name}</p>
+                          <p class="text-[11px] text-zinc-400 mt-0.5"><i class="fa-regular fa-clock text-gold mr-1"></i>${srv.duration} min</p>
+                        </div>
+                      </div>
+                      <span class="font-display font-bold text-sm text-gold shrink-0">R$ ${srv.price}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full gold-gradient text-obsidian font-bold text-xs flex items-center justify-center">3</span>
+                  <h2 class="font-display font-bold text-lg text-white">Escolha a Data e Horário</h2>
+                </div>
+              </div>
+
+              <div class="flex gap-2.5 overflow-x-auto pb-4 mb-6">
+                ${dateOptions.map(d => {
+                  const isSelected = d.iso === state.bookingDraft.date;
+                  return `
+                    <button ${!d.isOpen ? 'disabled' : ''} onclick="selectBookingDate('${d.iso}')"
+                      class="shrink-0 w-16 py-3 rounded-xl border text-center transition-all ${
+                        !d.isOpen
+                          ? 'bg-obsidian/50 border-zinc-900 text-zinc-600 cursor-not-allowed opacity-50'
+                          : isSelected
+                            ? 'gold-gradient text-obsidian border-gold font-bold shadow-lg shadow-gold/20'
+                            : 'bg-graphite/60 border-zinc-800 text-zinc-300 hover:border-gold/50'
+                      }">
+                      <span class="text-[10px] uppercase block">${d.weekday}</span>
+                      <span class="text-lg font-display font-bold block leading-tight my-0.5">${d.dayNum}</span>
+                      <span class="text-[10px] uppercase block">${d.isOpen ? d.monthShort : 'Fechado'}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${totalDuration === 0 ? `
+                <div class="p-6 rounded-xl bg-obsidian/60 border border-zinc-800 text-center text-sm text-zinc-400">
+                  Selecione pelo menos 1 serviço acima para visualizar os horários disponíveis.
+                </div>
+              ` : `
+                <div class="mb-3 flex items-center justify-between text-xs text-zinc-400">
+                  <span>Agenda de <strong class="text-white">${selectedBarber?.name || ''}</strong> em <strong class="text-gold">${formatDateBR(state.bookingDraft.date)} (${getDayNamePT(state.bookingDraft.date)})</strong></span>
+                  <span>Duração: <strong class="text-white">${totalDuration} min (${requiredBlocks} vagas)</strong></span>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                  ${baseSlots.map(slot => {
+                    const occ = occupiedMap[slot];
+                    const canStartHere = selectedBarber && canBookAtSlot(selectedBarber.id, state.bookingDraft.date, slot, requiredBlocks);
+                    const isPartOfSelection = previewBlockedSlots.includes(slot);
+                    const isStartSelection = state.bookingDraft.startTime === slot;
+
+                    if (occ) {
+                      return `
+                        <div title="${occ.label}" class="py-3 px-2 rounded-xl bg-rose-950/30 border border-rose-900/40 text-center cursor-not-allowed">
+                          <span class="text-xs font-semibold text-rose-400/70 line-through block">${slot}</span>
+                          <span class="text-[9px] uppercase text-rose-400/80 block truncate mt-0.5">${occ.type === 'block' ? 'Bloqueado' : 'Reservado'}</span>
+                        </div>
+                      `;
+                    }
+
+                    if (isPartOfSelection) {
+                      return `
+                        <button onclick="selectBookingTime('${slot}')" class="py-3 px-2 rounded-xl gold-gradient text-obsidian border border-gold text-center shadow-md transition-all">
+                          <span class="text-xs font-extrabold block">${slot}</span>
+                          <span class="text-[9px] font-bold uppercase block mt-0.5">${isStartSelection ? 'Início' : '+30m'}</span>
+                        </button>
+                      `;
+                    }
+
+                    if (!canStartHere) {
+                      return `
+                        <div class="py-3 px-2 rounded-xl bg-obsidian/60 border border-zinc-800/80 text-center cursor-not-allowed opacity-55">
+                          <span class="text-xs font-medium text-zinc-500 block">${slot}</span>
+                          <span class="text-[9px] text-zinc-600 block mt-0.5">Indisponível</span>
+                        </div>
+                      `;
+                    }
+
+                    return `
+                      <button onclick="selectBookingTime('${slot}')" class="py-3 px-2 rounded-xl bg-graphite hover:bg-zinc-800 border border-zinc-700 hover:border-gold text-center transition-all group">
+                        <span class="text-xs font-bold text-white group-hover:text-gold block">${slot}</span>
+                        <span class="text-[9px] text-zinc-400 group-hover:text-zinc-200 block mt-0.5">Livre</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 sticky top-24">
+            <div class="glass-panel rounded-2xl p-6 shadow-2xl space-y-5">
+              <h3 class="font-display font-bold text-lg text-white border-b border-zinc-800 pb-4 flex items-center justify-between">
+                <span>Resumo da Reserva</span>
+                <i class="fa-solid fa-receipt text-gold"></i>
+              </h3>
+
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-zinc-400">Profissional:</span>
+                  <span class="font-semibold text-white">${selectedBarber?.name || '-'}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-zinc-400">Data:</span>
+                  <span class="font-semibold text-white">${formatDateBR(state.bookingDraft.date)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-zinc-400">Horário:</span>
+                  <span class="font-bold text-gold">${state.bookingDraft.startTime || 'Selecione'}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-zinc-400">Duração Total:</span>
+                  <span class="font-semibold text-white">${totalDuration} min (${requiredBlocks} vagas)</span>
+                </div>
+                <div class="bg-obsidian/80 p-4 rounded-xl border border-gold/30 flex justify-between items-center">
+                  <span class="font-semibold text-zinc-200">Valor Total:</span>
+                  <span class="font-display font-bold text-2xl text-gold">R$ ${totalPrice.toFixed(2).replace('.', ',')}</span>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2 border-t border-zinc-800">
+                <div>
+                  <label class="text-xs text-zinc-400 block mb-1">Seu Nome *</label>
+                  <input id="client-booking-name" type="text" value="${state.currentClient.name}" required
+                    class="w-full bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white focus:border-gold focus:outline-none" />
+                </div>
+                <div>
+                  <label class="text-xs text-zinc-400 block mb-1">Seu WhatsApp (com DDD) *</label>
+                  <input id="client-booking-phone" type="tel" value="${state.currentClient.phone}" required
+                    class="w-full bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white focus:border-gold focus:outline-none" />
+                </div>
+              </div>
+
+              <button id="btn-confirm-booking" onclick="confirmBooking()" class="w-full py-4 rounded-xl gold-gradient text-obsidian font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold/20 hover:brightness-110 active:scale-95 transition-all">
+                Confirmar & Enviar no WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBookingBarber(barberId) {
+      state.bookingDraft.barberId = barberId;
+      state.bookingDraft.startTime = '';
+      renderApp();
+    }
+
+    function toggleBookingService(serviceId) {
+      const idx = state.bookingDraft.selectedServiceIds.indexOf(serviceId);
+      if (idx > -1) state.bookingDraft.selectedServiceIds.splice(idx, 1);
+      else state.bookingDraft.selectedServiceIds.push(serviceId);
+      state.bookingDraft.startTime = '';
+      renderApp();
+    }
+
+    function selectBookingDate(dateISO) {
+      state.bookingDraft.date = dateISO;
+      state.bookingDraft.startTime = '';
+      renderApp();
+    }
+
+    function selectBookingTime(timeStr) {
+      state.bookingDraft.startTime = timeStr;
+      renderApp();
+    }
+
+    async function confirmBooking() {
+      const nameInput = document.getElementById('client-booking-name')?.value.trim() || state.currentClient.name;
+      const phoneInput = document.getElementById('client-booking-phone')?.value.trim() || state.currentClient.phone;
+      const selectedServices = state.services.filter(s => state.bookingDraft.selectedServiceIds.includes(s.id));
+
+      if (!nameInput || !phoneInput) {
+        showToast('Informe seu nome e WhatsApp.', 'error');
+        return;
+      }
+      if (selectedServices.length === 0) {
+        showToast('Selecione pelo menos um serviço.', 'error');
+        return;
+      }
+      if (!state.bookingDraft.startTime) {
+        showToast('Selecione um horário disponível.', 'error');
+        return;
+      }
+
+      const totalDuration = selectedServices.reduce((acc, s) => acc + s.duration, 0);
+      const totalPrice = selectedServices.reduce((acc, s) => acc + s.price, 0);
+      const reqBlocks = calculateRequiredBlocks(totalDuration);
+
+      if (!canBookAtSlot(state.bookingDraft.barberId, state.bookingDraft.date, state.bookingDraft.startTime, reqBlocks)) {
+        showToast('Este horário não possui blocos consecutivos livres suficientes.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-confirm-booking');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Salvando reserva...';
+      }
+
+      const newAppt = {
+        id: 'AG-' + Math.floor(1050 + Math.random() * 900),
+        clientName: nameInput,
+        clientPhone: phoneInput,
+        barberId: state.bookingDraft.barberId,
+        serviceIds: selectedServices.map(s => s.id),
+        serviceNames: selectedServices.map(s => s.name),
+        totalDuration,
+        totalPrice,
+        date: state.bookingDraft.date,
+        startTime: state.bookingDraft.startTime,
+        status: 'Confirmado'
+      };
+
+      try {
+        const dbPayload = {
+          barber_id: newAppt.barberId,
+          cliente_nome: newAppt.clientName,
+          cliente_whatsapp: newAppt.clientPhone.replace(/\D/g, ''),
+          data: newAppt.date,
+          hora_inicio: newAppt.startTime,
+          duracao_total_min: newAppt.totalDuration,
+          valor_total: newAppt.totalPrice,
+          servicos_json: selectedServices.map(s => ({
+            id: s.id,
+            nome: s.name,
+            preco: s.price,
+            duracao_min: s.duration
+          })),
+          status: 'confirmado'
+        };
+
+        const { data: inserted } = await supabaseClient
+          .from('appointments')
+          .insert([dbPayload])
+          .select()
+          .single();
+
+        if (inserted?.id) newAppt.id = inserted.id;
+      } catch (err) {
+        console.warn('Reserva salva localmente:', err.message);
+      }
+
+      state.appointments.unshift(newAppt);
+      state.bookingDraft.startTime = '';
+      state.clientSubTab = 'my-appointments';
+
+      const barber = state.barbers.find(b => b.id === newAppt.barberId);
+      const waUrl = buildWhatsAppBookingUrl(newAppt, barber?.name || 'Barbeiro Carrara 4.0');
+
+      showToast(`Agendamento confirmado! Abrindo WhatsApp para ${phoneInput}...`, 'success');
+      window.open(waUrl, '_blank', 'noopener');
+      renderApp();
+    }
+
+    function renderClientAppointments() {
+      return `
+        <div class="space-y-4">
+          ${state.appointments.length === 0 ? `
+            <div class="bg-charcoal rounded-2xl border border-zinc-800 p-10 text-center">
+              <p class="text-zinc-400 mb-4">Nenhum agendamento encontrado.</p>
+              <button onclick="setClientSubTab('book')" class="gold-gradient text-obsidian font-bold text-xs px-6 py-3 rounded-xl">Agendar Agora</button>
+            </div>
+          ` : state.appointments.map(appt => {
+            const barber = state.barbers.find(b => b.id === appt.barberId);
+            const waUrl = buildWhatsAppBookingUrl(appt, barber?.name || 'Barbeiro');
+            return `
+              <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-bold text-gold">${formatDateBR(appt.date)} • ${appt.startTime} • ${appt.status}</span>
+                  <h3 class="font-display font-bold text-lg text-white mt-1">${appt.serviceNames.join(' + ')}</h3>
+                  <p class="text-xs text-zinc-400">Cliente: <strong class="text-zinc-200">${appt.clientName}</strong> (${appt.clientPhone}) • Profissional: ${barber?.name || '-'}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-display font-bold text-xl text-gold">R$ ${Number(appt.totalPrice).toFixed(2).replace('.', ',')}</span>
+                  <a href="${waUrl}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+                    <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp
+                  </a>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBarberPortal() {
+      const barber = state.barbers.find(b => b.id === state.selectedBarberPanelId) || state.barbers[0];
+      const barberAppts = state.appointments.filter(a => a.barberId === barber?.id && a.status !== 'Cancelado');
+      const barberBlocks = state.blocks.filter(b => b.barberId === barber?.id);
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-800">
+            <div>
+              <span class="text-gold text-xs font-bold uppercase tracking-widest">Área do Barbeiro</span>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">${barber?.name || 'Barbeiro'}</h1>
+            </div>
+            <div class="flex items-center gap-3">
+              <select onchange="state.selectedBarberPanelId = this.value; renderApp();" class="bg-charcoal border border-zinc-700 rounded-xl px-4 py-2 text-xs text-white">
+                ${state.barbers.map(b => `<option value="${b.id}" ${b.id === barber?.id ? 'selected' : ''}>${b.name}</option>`).join('')}
+              </select>
+              <button onclick="logoutStaff()" class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs font-semibold">Sair</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-7 bg-charcoal rounded-2xl border border-zinc-800 p-6 space-y-3">
+              <h2 class="font-display font-bold text-lg text-white mb-4">Agenda do Profissional</h2>
+              ${barberAppts.length === 0 ? '<p class="text-xs text-zinc-400">Nenhum agendamento ativo.</p>' : barberAppts.map(a => `
+                <div class="p-4 rounded-xl bg-graphite/70 border border-zinc-800 flex items-center justify-between gap-4">
+                  <div>
+                    <span class="text-xs font-bold text-gold">${formatDateBR(a.date)} • ${a.startTime} (${a.totalDuration} min)</span>
+                    <p class="font-bold text-sm text-white">${a.clientName} — ${a.serviceNames.join(' + ')}</p>
+                  </div>
+                  <button onclick="updateApptStatus('${a.id}', 'Concluído')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Concluir</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="lg:col-span-5 bg-charcoal rounded-2xl border border-zinc-800 p-6 space-y-4">
+              <h2 class="font-display font-bold text-lg text-white">Bloquear Data ou Horário</h2>
+              <form onsubmit="createBarberBlock(event)" class="space-y-3">
+                <input id="blk-date" type="date" value="${state.bookingDraft.date}" required class="w-full bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+                <label class="flex items-center gap-2 text-xs text-zinc-300">
+                  <input id="blk-fullday" type="checkbox" class="accent-gold" /> Bloquear dia inteiro
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                  <input id="blk-start" type="time" value="10:00" class="bg-graphite border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white" />
+                  <input id="blk-end" type="time" value="12:00" class="bg-graphite border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+                <select id="blk-reason" class="w-full bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                  <option value="Almoço">Almoço</option>
+                  <option value="Folga">Folga</option>
+                  <option value="Curso">Curso</option>
+                  <option value="Viagem">Viagem</option>
+                </select>
+                <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-bold text-xs uppercase">Salvar Bloqueio</button>
+              </form>
+              <div class="space-y-2 pt-3 border-t border-zinc-800">
+                ${barberBlocks.map(blk => `
+                  <div class="p-3 rounded-xl bg-rose-950/25 border border-rose-900/40 flex items-center justify-between text-xs">
+                    <span>${formatDateBR(blk.date)} • ${blk.fullDay ? 'Dia Inteiro' : `${blk.startTime}-${blk.endTime}`} (${blk.reason})</span>
+                    <button onclick="removeBarberBlock('${blk.id}')" class="text-rose-400">Excluir</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function updateApptStatus(id, statusLabel) {
+      const appt = state.appointments.find(a => a.id === id);
+      if (appt) appt.status = statusLabel;
+      try {
+        await supabaseClient.from('appointments').update({ status: toDbStatus(statusLabel) }).eq('id', id);
+      } catch (e) {}
+      showToast(`Status atualizado para ${statusLabel}.`, 'success');
+      renderApp();
+    }
+
+    async function createBarberBlock(e) {
+      e.preventDefault();
+      const date = document.getElementById('blk-date').value;
+      const fullDay = document.getElementById('blk-fullday').checked;
+      const startTime = document.getElementById('blk-start').value;
+      const endTime = document.getElementById('blk-end').value;
+      const reason = document.getElementById('blk-reason').value;
+
+      const blockItem = {
+        id: 'BLK-' + Date.now(),
+        barberId: state.selectedBarberPanelId,
+        date,
+        fullDay,
+        startTime,
+        endTime,
+        reason
+      };
+
+      try {
+        await supabaseClient.from('schedule_blocks').insert([{
+          barber_id: blockItem.barberId,
+          data: date,
+          dia_inteiro: fullDay,
+          hora_inicio: fullDay ? null : startTime,
+          hora_fim: fullDay ? null : endTime,
+          motivo: reason
+        }]);
+      } catch (err) {}
+
+      state.blocks.push(blockItem);
+      showToast('Bloqueio salvo e aplicado na agenda!', 'success');
+      renderApp();
+    }
+
+    async function removeBarberBlock(id) {
+      state.blocks = state.blocks.filter(b => b.id !== id);
+      try {
+        await supabaseClient.from('schedule_blocks').delete().eq('id', id);
+      } catch (err) {}
+      showToast('Bloqueio removido.', 'info');
+      renderApp();
+    }
+
+    function renderAdminPortal() {
+      const activeAppts = state.appointments.filter(a => a.status !== 'Cancelado');
+      const totalRevenue = activeAppts.reduce((s, a) => s + Number(a.totalPrice), 0);
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-800">
+            <div>
+              <span class="text-gold text-xs font-bold uppercase tracking-widest">Administração Master</span>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Gestão Geral • Barbearia Carrara 4.0</h1>
+            </div>
+            <button onclick="logoutStaff()" class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs font-semibold">Sair</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="bg-charcoal p-6 rounded-2xl border border-zinc-800">
+              <span class="text-xs text-zinc-400">Reservas Registradas</span>
+              <p class="font-display font-bold text-3xl text-white mt-1">${activeAppts.length}</p>
+            </div>
+            <div class="bg-charcoal p-6 rounded-2xl border border-zinc-800">
+              <span class="text-xs text-zinc-400">Faturamento em Reservas</span>
+              <p class="font-display font-bold text-3xl text-gold mt-1">R$ ${totalRevenue.toFixed(2).replace('.', ',')}</p>
+            </div>
+            <div class="bg-charcoal p-6 rounded-2xl border border-zinc-800">
+              <span class="text-xs text-zinc-400">Serviços Ativos</span>
+              <p class="font-display font-bold text-3xl text-white mt-1">${state.services.filter(s => s.active).length}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <form onsubmit="adminCreateService(event)" class="lg:col-span-4 bg-charcoal p-6 rounded-2xl border border-zinc-800 space-y-4 h-fit">
+              <h3 class="font-display font-bold text-lg text-white">Novo Serviço</h3>
+              <input id="adm-srv-name" type="text" placeholder="Nome (ex: Corte Degradê)" required class="w-full bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <input id="adm-srv-desc" type="text" placeholder="Descrição curta" required class="w-full bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <div class="grid grid-cols-2 gap-3">
+                <input id="adm-srv-price" type="number" step="0.01" placeholder="Valor (R$)" required class="bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+                <select id="adm-srv-dur" class="bg-graphite border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                  <option value="30">30 min (1 vaga)</option>
+                  <option value="60">60 min (2 vagas)</option>
+                  <option value="90">90 min (3 vagas)</option>
+                  <option value="120">120 min (4 vagas)</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-bold text-xs uppercase">Salvar Serviço</button>
+            </form>
+
+            <div class="lg:col-span-8 bg-charcoal p-6 rounded-2xl border border-zinc-800 space-y-3">
+              <h3 class="font-display font-bold text-lg text-white mb-2">Serviços Cadastrados</h3>
+              ${state.services.map(s => `
+                <div class="p-4 rounded-xl bg-graphite/60 border border-zinc-800 flex items-center justify-between gap-4">
+                  <div>
+                    <strong class="text-sm text-white">${s.name}</strong>
+                    <span class="text-xs text-zinc-400"> • ${s.duration} min • R$ ${Number(s.price).toFixed(2).replace('.', ',')}</span>
+                    <p class="text-xs text-zinc-400 mt-0.5">${s.description}</p>
+                  </div>
+                  <span class="text-xs font-semibold text-gold">${s.active ? 'Ativo' : 'Inativo'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function adminCreateService(e) {
+      e.preventDefault();
+      const nome = document.getElementById('adm-srv-name').value.trim();
+      const descricao = document.getElementById('adm-srv-desc').value.trim();
+      const preco = Number(document.getElementById('adm-srv-price').value);
+      const duracao_min = Number(document.getElementById('adm-srv-dur').value);
+
+      const srv = { id: 's-' + Date.now(), name: nome, description: descricao, price: preco, duration: duracao_min, active: true };
+      try {
+        const { data } = await supabaseClient.from('services').insert([{ nome, descricao, preco, duracao_min, ativo: true }]).select().single();
+        if (data?.id) srv.id = data.id;
+      } catch (err) {}
+
+      state.services.push(srv);
+      showToast(`Serviço "${nome}" cadastrado!`, 'success');
+      renderApp();
+    }
+
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (!root) return;
+      if (state.activePortal === 'landing') root.innerHTML = renderLandingPage();
+      else if (state.activePortal === 'client') root.innerHTML = renderClientPortal();
+      else if (state.activePortal === 'barber') root.innerHTML = renderBarberPortal();
+      else if (state.activePortal === 'admin') root.innerHTML = renderAdminPortal();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      state.bookingDraft.date = getNextOpenDate(new Date());
+      updateNavHighlights();
+      renderApp();
+      await restoreStaffSession();
+      await syncFromSupabase();
+      renderApp();
+    });
+  </script>
 </body>
 </html>
