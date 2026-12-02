@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barbearia Carrara 4.0 | Agendamento & Gestão</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-[#0B0B0D] text-zinc-100 antialiased selection:bg-[#D4AF37] selection:text-black">
+
+  <!-- NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#0B0B0D]/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#997A15] flex items-center justify-center text-black font-bold font-display text-lg shadow-lg shadow-[#D4AF37]/20">
+          C4
+        </div>
+        <div>
+          <span class="font-display font-bold tracking-wider text-base sm:text-lg text-white block leading-none">
+            CARRARA <span class="text-[#D4AF37]">4.0</span>
+          </span>
+          <span class="text-[10px] tracking-[0.25em] text-zinc-400 uppercase">Barbearia Clássica & Moderna</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
+        <a href="#sobre" class="hover:text-[#D4AF37] transition">Sobre</a>
+        <a href="#servicos" class="hover:text-[#D4AF37] transition">Serviços</a>
+        <a href="#equipe" class="hover:text-[#D4AF37] transition">Equipe</a>
+        <a href="#agendar" class="hover:text-[#D4AF37] transition">Agendar</a>
+        <a href="#contato" class="hover:text-[#D4AF37] transition">Localização</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button id="btn-open-auth" onclick="openAuthModal()" class="px-3.5 py-2 rounded-lg border border-zinc-700 hover:border-[#D4AF37] text-xs sm:text-sm font-medium text-zinc-200 hover:text-[#D4AF37] transition flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span id="auth-btn-label">Área Restrita</span>
+        </button>
+        <a href="#agendar" class="px-4 py-2 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-black font-semibold text-xs sm:text-sm transition shadow-md shadow-[#D4AF37]/20">
+          Agendar Agora
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="inicio" class="relative pt-32 pb-20 lg:pt-44 lg:pb-32 overflow-hidden border-b border-zinc-800/70">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.14),transparent_55%)] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-[#D4AF37]/40 text-xs text-[#D4AF37] tracking-wider uppercase">
+          <span class="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse"></span>
+          Unidade Parque das Dunas • Natal/RN
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
+          Tradição, Precisão e Estilo na <span class="text-gold-gradient">Barbearia Carrara 4.0</span>
+        </h1>
+        <p class="text-zinc-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+          Mais que um corte: uma experiência sob medida com Messias Medeiros e equipe. Agende seu horário online em segundos, sem filas e com confirmação imediata pelo WhatsApp.
+        </p>
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a href="#agendar" class="px-7 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold text-sm tracking-wide transition flex items-center gap-2 shadow-xl shadow-[#D4AF37]/20">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            Reservar Horário
+          </a>
+          <a href="https://wa.me/5584991860544" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-medium text-sm transition flex items-center gap-2">
+            <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400"></i>
+            Falar no WhatsApp
+          </a>
+        </div>
+        <div class="grid grid-cols-3 gap-6 pt-6 border-t border-zinc-800/80 max-w-lg">
+          <div>
+            <p class="font-display text-2xl font-bold text-[#D4AF37]">+3.2k</p>
+            <p class="text-xs text-zinc-400">Clientes na Comunidade</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl font-bold text-white">Ter–Sáb</p>
+            <p class="text-xs text-zinc-400">08h–12h • 14h–20h</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl font-bold text-[#D4AF37]">4.9 ★</p>
+            <p class="text-xs text-zinc-400">Avaliação Média</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="relative rounded-2xl overflow-hidden border border-[#D4AF37]/30 bg-zinc-900/90 p-6 shadow-2xl">
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-zinc-800">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-[#D4AF37]">Atendimento Inteligente</p>
+              <h3 class="font-display text-lg font-bold text-white">Blocos de 30 Minutos</h3>
+            </div>
+            <i data-lucide="scissors" class="w-6 h-6 text-[#D4AF37]"></i>
+          </div>
+          <ul class="space-y-3 text-sm text-zinc-300">
+            <li class="flex items-center gap-3 bg-zinc-950/70 p-3 rounded-lg border border-zinc-800">
+              <span class="w-7 h-7 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center font-bold text-xs">1</span>
+              <span>Escolha múltiplos serviços na mesma reserva</span>
+            </li>
+            <li class="flex items-center gap-3 bg-zinc-950/70 p-3 rounded-lg border border-zinc-800">
+              <span class="w-7 h-7 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center font-bold text-xs">2</span>
+              <span>Cálculo automático de duração e horários consecutivos</span>
+            </li>
+            <li class="flex items-center gap-3 bg-zinc-950/70 p-3 rounded-lg border border-zinc-800">
+              <span class="w-7 h-7 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center font-bold text-xs">3</span>
+              <span>Comprovante enviado direto no WhatsApp</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE NÓS -->
+  <section id="sobre" class="py-20 bg-[#111114] border-b border-zinc-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+      <div class="space-y-4">
+        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Nossa Essência</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Excelência em Cada Detalhe</h2>
+        <p class="text-zinc-400 leading-relaxed">
+          Comandada por <strong class="text-white">Messias Medeiros</strong>, a Barbearia Carrara 4.0 combina técnicas clássicas de navalha e toalha quente com visagismo contemporâneo, cortes degradê de alta precisão e barbaterapia completa.
+        </p>
+        <p class="text-zinc-400 leading-relaxed">
+          Atendemos tanto com hora marcada pelo sistema online quanto por ordem de chegada conforme disponibilidade da bancada.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
+          <i data-lucide="award" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
+          <h4 class="font-semibold text-white mb-1">Visagismo & Corte</h4>
+          <p class="text-xs text-zinc-400">Acabamento personalizado para o formato do seu rosto.</p>
+        </div>
+        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
+          <i data-lucide="flame" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
+          <h4 class="font-semibold text-white mb-1">Barbaterapia</h4>
+          <p class="text-xs text-zinc-400">Ritual relaxante com ozônio, toalha quente e óleos essenciais.</p>
+        </div>
+        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
+          <i data-lucide="sparkles" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
+          <h4 class="font-semibold text-white mb-1">Ambiente Climatizado</h4>
+          <p class="text-xs text-zinc-400">Conforto premium, café expresso e resenha de primeira.</p>
+        </div>
+        <div class="p-5 rounded-xl bg-zinc-900 border border-zinc-800">
+          <i data-lucide="clock" class="w-7 h-7 text-[#D4AF37] mb-3"></i>
+          <h4 class="font-semibold text-white mb-1">Pontualidade</h4>
+          <p class="text-xs text-zinc-400">Agenda sincronizada em tempo real sem espera desnecessária.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO DE SERVIÇOS -->
+  <section id="servicos" class="py-20 border-b border-zinc-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Tabela Oficial</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Nossos Serviços</h2>
+        <p class="text-zinc-400 text-sm mt-2">Valores e durações sincronizados em tempo real com nosso banco de dados.</p>
+      </div>
+      <div id="public-services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center py-10 text-zinc-500">Carregando serviços do Supabase...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EQUIPE DE BARBEIROS -->
+  <section id="equipe" class="py-20 bg-[#111114] border-b border-zinc-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Profissionais</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Equipe Carrara 4.0</h2>
+      </div>
+      <div id="public-barbers-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center py-10 text-zinc-500">Carregando profissionais...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENDAMENTO ONLINE (ÁREA DO CLIENTE) -->
+  <section id="agendar" class="py-20 border-b border-zinc-800/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">Reserva Online</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Agende Seu Horário</h2>
+        <p class="text-zinc-400 text-sm mt-2">Selecione o profissional, os serviços desejados e um bloco disponível.</p>
+      </div>
+
+      <div class="bg-[#121216] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8">
+        <!-- Passo 1: Barbeiro -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">1. Escolha o Barbeiro</label>
+          <div id="booking-barbers-list" class="grid sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Passo 2: Múltiplos Serviços -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">2. Selecione os Serviços (Múltipla Escolha)</label>
+          <div id="booking-services-list" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Passo 3: Data e Horários Disponíveis -->
+        <div class="grid md:grid-cols-12 gap-6">
+          <div class="md:col-span-4">
+            <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">3. Data</label>
+            <input type="date" id="booking-date" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-3 text-sm text-white outline-none" />
+            <p id="business-hours-hint" class="text-xs text-zinc-400 mt-2"></p>
+          </div>
+          <div class="md:col-span-8">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-3">4. Horários Livres (Blocos de 30 min)</label>
+            <div id="booking-slots-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              <p class="col-span-full text-xs text-zinc-500">Selecione barbeiro, serviço e data para visualizar os horários.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 4: Dados do Cliente & Resumo -->
+        <div class="pt-6 border-t border-zinc-800 grid md:grid-cols-12 gap-6 items-end">
+          <div class="md:col-span-7 grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Seu Nome Completo *</label>
+              <input type="text" id="client-name" placeholder="Ex: João Silva" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Seu WhatsApp (com DDD) *</label>
+              <input type="tel" id="client-whatsapp" placeholder="(84) 99999-9999" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-zinc-400 mb-1">E-mail (Opcional para lembretes)</label>
+              <input type="email" id="client-email" placeholder="cliente@email.com" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="md:col-span-5 bg-zinc-950 border border-[#D4AF37]/40 rounded-xl p-4 space-y-3">
+            <div class="flex justify-between text-xs text-zinc-400">
+              <span>Duração Total:</span>
+              <span id="summary-duration" class="font-semibold text-white">0 min (0 vagas)</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold">
+              <span class="text-zinc-200">Total a Pagar:</span>
+              <span id="summary-total" class="text-[#D4AF37] text-lg">R$ 0,00</span>
+            </div>
+            <button id="btn-confirm-booking" onclick="submitBooking()" class="w-full py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              Confirmar Agendamento
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consultar Meus Agendamentos pelo WhatsApp -->
+      <div class="mt-8 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Meus Agendamentos</h3>
+            <p class="text-xs text-zinc-400">Digite seu WhatsApp cadastrado para consultar seus horários marcados.</p>
+          </div>
+          <div class="flex gap-2">
+            <input type="tel" id="lookup-whatsapp" placeholder="(84) 99999-9999" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+            <button onclick="lookupClientAppointments()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-[#D4AF37] transition">
+              Consultar
+            </button>
+          </div>
+        </div>
+        <div id="client-appointments-result" class="mt-4 space-y-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL PRIVADO (BARBEIRO / ADMINISTRADOR MASTER) -->
+  <section id="private-dashboard" class="hidden py-16 bg-[#0E0E12] border-b border-[#D4AF37]/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-800">
+        <div>
+          <span id="dashboard-role-badge" class="px-2.5 py-0.5 rounded bg-[#D4AF37]/20 text-[#D4AF37] text-xs font-bold uppercase tracking-wider">Painel</span>
+          <h2 id="dashboard-welcome" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Bem-vindo</h2>
+        </div>
+        <button onclick="logoutEquipe()" class="px-4 py-2 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800 text-red-200 text-xs font-semibold flex items-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          Sair da Conta
+        </button>
+      </div>
+
+      <!-- KPIs -->
+      <div id="dashboard-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Abas Internas -->
+      <div class="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
+        <button onclick="switchDashboardTab('agenda')" class="dash-tab active px-4 py-2 rounded-lg text-xs font-semibold bg-[#D4AF37] text-black">Agenda & Atendimentos</button>
+        <button onclick="switchDashboardTab('bloqueios')" class="dash-tab px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300">Bloqueio de Horários</button>
+        <button id="tab-btn-servicos" onclick="switchDashboardTab('servicos')" class="dash-tab hidden px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300">Serviços & Preços</button>
+        <button id="tab-btn-horarios" onclick="switchDashboardTab('horarios')" class="dash-tab hidden px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300">Funcionamento</button>
+      </div>
+
+      <!-- Conteúdo Tab Agenda -->
+      <div id="dash-content-agenda" class="dash-pane space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-white">Agendamentos Registrados</h3>
+          <input type="date" id="filter-dash-date" onchange="loadDashboardAppointments()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div id="dash-appointments-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Conteúdo Tab Bloqueios -->
+      <div id="dash-content-bloqueios" class="dash-pane hidden grid md:grid-cols-12 gap-6">
+        <form onsubmit="createScheduleBlock(event)" class="md:col-span-5 bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+          <h3 class="font-semibold text-white">Bloquear Data ou Horário</h3>
+          <div id="block-barber-select-wrapper" class="hidden">
+            <label class="block text-xs text-zinc-400 mb-1">Barbeiro</label>
+            <select id="block-barber-id" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Data *</label>
+            <input type="date" id="block-date" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+            <input type="checkbox" id="block-full-day" onchange="toggleBlockHoursInputs()" class="accent-[#D4AF37]" />
+            Bloquear o dia inteiro
+          </label>
+          <div id="block-hours-range" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Início</label>
+              <input type="time" id="block-start" value="10:00" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Fim</label>
+              <input type="time" id="block-end" value="12:00" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Motivo</label>
+            <select id="block-reason" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+              <option value="Almoço">Almoço</option>
+              <option value="Folga">Folga</option>
+              <option value="Curso">Curso</option>
+              <option value="Viagem">Viagem</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-[#D4AF37] text-black font-bold text-xs">Salvar Bloqueio</button>
+        </form>
+        <div class="md:col-span-7 space-y-3">
+          <h3 class="font-semibold text-white">Bloqueios Ativos</h3>
+          <div id="dash-blocks-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Conteúdo Tab Serviços (Somente Admin) -->
+      <div id="dash-content-servicos" class="dash-pane hidden grid md:grid-cols-12 gap-6">
+        <form onsubmit="saveServiceAdmin(event)" class="md:col-span-4 bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+          <h3 class="font-semibold text-white">Novo Serviço</h3>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nome do Serviço *</label>
+            <input type="text" id="srv-nome" required placeholder="Ex: Corte Degradê" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Descrição</label>
+            <input type="text" id="srv-desc" placeholder="Acabamento na navalha..." class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Valor (R$) *</label>
+              <input type="number" step="0.01" id="srv-preco" required placeholder="40.00" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Duração *</label>
+              <select id="srv-duracao" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+                <option value="30">30 min (1 vaga)</option>
+                <option value="60">60 min (2 vagas)</option>
+                <option value="90">90 min (3 vagas)</option>
+                <option value="120">120 min (4 vagas)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-[#D4AF37] text-black font-bold text-xs">Cadastrar Serviço</button>
+        </form>
+        <div class="md:col-span-8 space-y-3">
+          <h3 class="font-semibold text-white">Catálogo Cadastrado</h3>
+          <div id="admin-services-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Conteúdo Tab Horários de Funcionamento (Somente Admin) -->
+      <div id="dash-content-horarios" class="dash-pane hidden space-y-4">
+        <h3 class="font-semibold text-white">Horários de Funcionamento da Barbearia</h3>
+        <div id="admin-hours-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER & LOCALIZAÇÃO -->
+  <footer id="contato" class="py-16 bg-[#08080A] text-zinc-400 text-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-10">
+      <div>
+        <span class="font-display font-bold text-lg text-white">BARBEARIA CARRARA <span class="text-[#D4AF37]">4.0</span></span>
+        <p class="text-xs text-zinc-400 mt-3 leading-relaxed">
+          Unidade Parque das Dunas • Natal/RN.<br />
+          Terça a Sábado: 08:00 às 12:00 e 14:00 às 20:00.
+        </p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-white mb-3">Contato & Redes</h4>
+        <ul class="space-y-2 text-xs">
+          <li>WhatsApp: <a href="https://wa.me/5584991860544" target="_blank" class="text-[#D4AF37] hover:underline">+55 (84) 99186-0544</a></li>
+          <li>Instagram: <a href="https://instagram.com/barbeariacarrara4.0" target="_blank" class="text-[#D4AF37] hover:underline">@barbeariacarrara4.0</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold text-white mb-3">Localização</h4>
+        <div class="rounded-xl overflow-hidden border border-zinc-800 h-32">
+          <iframe
+            title="Mapa Barbearia Carrara 4.0"
+            src="https://www.google.com/maps?q=Parque+das+Dunas+Natal+RN&output=embed"
+            class="w-full h-full border-0 grayscale invert contrast-125"
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL LOGIN EQUIPE (BARBEIRO / ADMIN) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#141418] border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-5 relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <span class="text-xs uppercase tracking-widest text-[#D4AF37]">Acesso Seguro</span>
+        <h3 class="font-display text-xl font-bold text-white mt-1">Área do Barbeiro & Admin</h3>
+        <p class="text-xs text-zinc-400 mt-1">Autenticação protegida via Supabase Auth.</p>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">E-mail Profissional</label>
+          <input type="email" id="login-email" required placeholder="barbeiro@carrara.com" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Senha</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-zinc-950 border border-zinc-700 focus:border-[#D4AF37] rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-red-400"></p>
+        <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold text-sm transition">
+          Entrar no Painel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-zinc-900 border border-[#D4AF37] text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium"></div>
+
+  <!-- SCRIPTS DA APLICAÇÃO -->
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
