@@ -1,0 +1,52 @@
+:root {
+  --bg-primary: #0B0B0D;
+  --bg-card: #121216;
+  --gold-primary: #D4AF37;
+  --gold-light: #F3E5AB;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-primary);
+}
+
+.font-display {
+  font-family: 'Cinzel', serif;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA8219 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0D;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272A;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
+
+/* Cards selecionáveis no agendamento */
+.selectable-card {
+  transition: all 0.2s ease;
+}
+.selectable-card.selected {
+  border-color: #D4AF37 !important;
+  background-color: rgba(212, 175, 55, 0.12) !important;
+}
+
+.slot-btn.selected {
+  background-color: #D4AF37 !important;
+  color: #000000 !important;
+  border-color: #D4AF37 !important;
+  font-weight: 700;
+}
