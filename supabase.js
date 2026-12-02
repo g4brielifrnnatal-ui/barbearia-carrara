@@ -1,5 +1,5 @@
 // Configuração central do Supabase e constantes da Barbearia Carrara 4.0
-const SUPABASE_URL = 'https://hizhnepznzqyuacuedou.supabase.co';
+const SUPABASE_URL = 'https://hizhnepznzqyuacuedou.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpemhuZXB6bnpxeXVhY3VlZG91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTYxNjAsImV4cCI6MjExMTc5MjE2MH0.iihmpp-ReeUF_K9C3H9YPDqzGo-7OZaGohpo9zlAzbU';
 
 // WhatsApp oficial da Barbearia Carrara 4.0 (formato internacional sem símbolos)
