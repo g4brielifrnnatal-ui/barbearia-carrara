@@ -474,27 +474,31 @@
       }
     }
 
-    async function attachStaffProfile(user) {
-      let { data: profile } = await supabaseClient
+   async function attachStaffProfile(user) {
+    const { data: profile, error } = await supabaseClient
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .maybeSingle();
 
-      if (!profile && user.email) {
-        const { data: byEmail } = await supabaseClient
-          .from('profiles')
-          .select('*')
-          .ilike('email', user.email)
-          .maybeSingle();
-        profile = byEmail;
-      }
-
-      state.staffSession = {
-        user,
-        profile: profile || { id: user.id, nome: user.email, role: 'barber' }
-      };
+    if (error) {
+        console.error('Erro ao consultar perfil:', error);
+        throw new Error(
+            `Não foi possível consultar seu perfil: ${error.message}`
+        );
     }
+
+    if (!profile) {
+        throw new Error(
+            'Usuário autenticado, mas sem perfil cadastrado. Procure o administrador.'
+        );
+    }
+
+    state.staffSession = {
+        user,
+        profile
+    };
+}
 
     function setAuthError(msg) {
       const box = document.getElementById('auth-error-box');
