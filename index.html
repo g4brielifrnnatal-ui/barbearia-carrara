@@ -75,10 +75,11 @@
         <h3 class="font-display text-xl font-bold text-white mt-1">Painel do Barbeiro & Admin</h3>
         <p class="text-xs text-zinc-400 mt-1">Cada profissional acessa apenas sua própria agenda. Somente o Administrador Master visualiza toda a barbearia.</p>
       </div>
+      <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-700 text-xs text-rose-200"></div>
       <form onsubmit="handleAuthLogin(event)" class="space-y-4">
         <div>
           <label class="text-xs text-zinc-400 block mb-1">E-mail Profissional</label>
-          <input id="auth-email" type="email" required placeholder="seuemail@carrara.com"
+          <input id="auth-email" type="email" required placeholder="g4briel.ifrn.natal@gmail.com"
             class="w-full bg-graphite border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
         </div>
         <div>
@@ -292,9 +293,9 @@
     const state = {
       activePortal: 'landing',
       pendingStaffPortal: null,
-      staffSession: null, // { user, profile }
-      clientSubTab: 'book', // 'book' | 'my-appointments'
-      adminSubTab: 'dashboard', // 'dashboard' | 'services' | 'barbers' | 'appointments'
+      staffSession: null,
+      clientSubTab: 'book',
+      adminSubTab: 'dashboard',
       reviewStars: 5,
 
       config: {
@@ -313,7 +314,6 @@
       blocks: [],
       reviews: [],
 
-      // Busca de agendamentos do cliente pelo número de telefone (sem cadastro)
       clientLookupPhone: localStorage.getItem('carrara_client_phone') || '',
       clientLookupResults: [],
 
@@ -475,7 +475,6 @@
     }
 
     async function attachStaffProfile(user) {
-      // Busca primeiro pelo ID do Auth; se o admin cadastrou pelo painel antes do signup, vincula pelo e-mail
       let { data: profile } = await supabaseClient
         .from('profiles')
         .select('*')
@@ -486,7 +485,7 @@
         const { data: byEmail } = await supabaseClient
           .from('profiles')
           .select('*')
-          .eq('email', user.email)
+          .ilike('email', user.email)
           .maybeSingle();
         profile = byEmail;
       }
@@ -497,11 +496,25 @@
       };
     }
 
+    function setAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
     function openAuthModal() {
+      setAuthError('');
       document.getElementById('auth-modal').classList.remove('hidden');
     }
 
     function closeAuthModal() {
+      setAuthError('');
       document.getElementById('auth-modal').classList.add('hidden');
       state.pendingStaffPortal = null;
     }
@@ -523,6 +536,7 @@
 
     async function handleAuthLogin(e) {
       e.preventDefault();
+      setAuthError('');
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const btn = document.getElementById('auth-submit-btn');
@@ -531,6 +545,7 @@
       btn.textContent = 'Verificando...';
 
       try {
+        await supabaseClient.auth.signOut();
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
 
@@ -548,7 +563,11 @@
         switchPortal(dest);
         showToast(`Bem-vindo, ${state.staffSession.profile.nome}!`, 'success');
       } catch (err) {
-        showToast(`Erro no login: ${err.message}`, 'error');
+        const friendly = err.message === 'Invalid login credentials'
+          ? 'E-mail ou senha inválidos neste projeto do Supabase (ou usuário ainda não criado/confirmado).'
+          : `Erro no login: ${err.message}`;
+        setAuthError(friendly);
+        showToast(friendly, 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Entrar no Meu Painel';
@@ -785,7 +804,6 @@
 
       return `
         <div class="animate-fade-in">
-          <!-- HERO -->
           <section class="relative min-h-[80vh] flex items-center overflow-hidden border-b border-zinc-800/80">
             <div class="absolute inset-0 z-0">
               <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1920&q=85"
@@ -819,7 +837,6 @@
             </div>
           </section>
 
-          <!-- EQUIPE -->
           <section id="equipe" class="py-20 bg-charcoal/50 border-b border-zinc-900">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-2xl mx-auto mb-14">
@@ -854,7 +871,6 @@
             </div>
           </section>
 
-          <!-- SERVIÇOS -->
           <section id="servicos" class="py-20 bg-obsidian border-b border-zinc-900">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-2xl mx-auto mb-14">
@@ -886,7 +902,6 @@
             </div>
           </section>
 
-          <!-- FEEDBACKS & AVALIAÇÕES DOS CLIENTES -->
           <section id="avaliacoes" class="py-20 bg-charcoal/40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-2xl mx-auto mb-12">
@@ -992,7 +1007,6 @@
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-8 space-y-8">
-            <!-- 1. BARBEIRO -->
             <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6">
               <div class="flex items-center gap-3 mb-5">
                 <span class="w-7 h-7 rounded-full gold-gradient text-obsidian font-bold text-xs flex items-center justify-center">1</span>
@@ -1014,7 +1028,6 @@
               </div>
             </div>
 
-            <!-- 2. SERVIÇOS -->
             <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
                 <div class="flex items-center gap-3">
@@ -1047,7 +1060,6 @@
               </div>
             </div>
 
-            <!-- 3. DATA E HORÁRIO -->
             <div class="bg-charcoal rounded-2xl border border-zinc-800 p-6">
               <div class="flex items-center gap-3 mb-5">
                 <span class="w-7 h-7 rounded-full gold-gradient text-obsidian font-bold text-xs flex items-center justify-center">3</span>
@@ -1129,7 +1141,6 @@
             </div>
           </div>
 
-          <!-- RESUMO & CONFIRMAÇÃO SEM CADASTRO -->
           <div class="lg:col-span-4 sticky top-24">
             <div class="glass-panel rounded-2xl p-6 shadow-2xl space-y-5">
               <h3 class="font-display font-bold text-lg text-white border-b border-zinc-800 pb-4 flex items-center justify-between">
@@ -1268,11 +1279,9 @@
       };
 
       try {
-        const { data: inserted, error } = await supabaseClient
+        const { error } = await supabaseClient
           .from('appointments')
-          .insert([dbPayload])
-          .select()
-          .single();
+          .insert([dbPayload]);
 
         if (error) throw error;
 
@@ -1450,7 +1459,7 @@
     }
 
     // =========================================================================
-    // 8. VIEW C: PAINEL INDIVIDUAL DO BARBEIRO (SÓ VÊ SUA PRÓPRIA AGENDA)
+    // 8. VIEW C: PAINEL INDIVIDUAL DO BARBEIRO
     // =========================================================================
     function renderBarberPortal() {
       if (!state.staffSession) {
@@ -1466,7 +1475,6 @@
         rating: 5.0
       };
 
-      // Filtra ESTRITAMENTE os agendamentos e bloqueios do barbeiro logado
       const myAppts = state.appointments
         .filter(a => a.barberId === myId && a.status !== 'Cancelado')
         .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
@@ -1619,7 +1627,7 @@
     }
 
     // =========================================================================
-    // 9. VIEW D: ADMIN MASTER (CONTROLE TOTAL: BARBEIROS, SERVIÇOS E AGENDA)
+    // 9. VIEW D: ADMIN MASTER
     // =========================================================================
     function renderAdminPortal() {
       if (!state.staffSession || state.staffSession.profile.role !== 'admin') {
@@ -1776,7 +1784,6 @@
       btn.textContent = 'Cadastrando...';
 
       try {
-        // Cria conta de acesso no Supabase Auth para o novo barbeiro (usando cliente secundário para não derrubar a sessão do Admin)
         const secondaryClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
           auth: { persistSession: false, autoRefreshToken: false }
         });
